@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>voiceaiticher — Европейский португальский голосом</title>
+  <meta name="description" content="Голосовой ИИ-учитель европейского португальского для русскоязычных. Практикуй понимание на слух и произношение в реальных ситуациях.">
+  <link rel="manifest" href="/manifest.json">
+  <style>
+    :root {
+      --primary: #0066cc;
+      --accent: #e63946;
+      --bg: #f8f9fa;
+      --card: #ffffff;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      margin: 0;
+      background: var(--bg);
+      color: #222;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    header {
+      text-align: center;
+      padding: 24px 0 16px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.6rem;
+      color: #111;
+    }
+    .subtitle {
+      color: #555;
+      font-size: 1rem;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .mic-button {
+      width: 120px;
+      height: 120px;
+      border-radius: 9999px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      margin: 20px auto;
+      box-shadow: 0 4px 20px rgba(0, 102, 204, 0.3);
+      cursor: pointer;
+      transition: transform 0.1s ease;
+      user-select: none;
+    }
+    .mic-button:active {
+      transform: scale(0.96);
+    }
+    .mic-button.recording {
+      background: var(--accent);
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(230, 57, 70, 0.4); }
+      70% { box-shadow: 0 0 0 25px rgba(230, 57, 70, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(230, 57, 70, 0); }
+    }
+    .status {
+      text-align: center;
+      font-size: 0.95rem;
+      color: #555;
+      min-height: 1.5em;
+    }
+    .transcript {
+      background: #f1f3f5;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 0.95rem;
+      white-space: pre-wrap;
+      min-height: 60px;
+    }
+    .scenario-list {
+      display: grid;
+      gap: 12px;
+    }
+    .scenario {
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+    }
+    .scenario:hover {
+      border-color: var(--primary);
+    }
+    .scenario-title {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .scenario-desc {
+      font-size: 0.9rem;
+      color: #555;
+    }
+    .note {
+      font-size: 0.85rem;
+      color: #666;
+      background: #fff3cd;
+      padding: 10px 14px;
+      border-radius: 8px;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>voiceaiticher</h1>
+      <p class="subtitle">Европейский португальский — голосом и на слух<br>Для русскоязычных</p>
+    </header>
+
+    <div class="card">
+      <h2 style="margin-top:0; font-size:1.1rem;">Выбери ситуацию</h2>
+      <div class="scenario-list" id="scenarios">
+        <!-- Заполняется JS -->
+      </div>
+    </div>
+
+    <div class="card" id="conversation" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <strong id="current-scenario"></strong>
+          <div style="font-size:0.85rem; color:#666;" id="scenario-hint"></div>
+        </div>
+        <button onclick="endSession()" style="background:none; border:1px solid #ccc; padding:6px 12px; border-radius:8px; cursor:pointer;">Завершить</button>
+      </div>
+
+      <div style="margin: 24px 0; text-align:center;">
+        <button id="mic-btn" class="mic-button" onclick="toggleRecording()">
+          <span style="font-size:2.2rem;">🎤</span>
+          <span id="mic-label">Говори</span>
+        </button>
+        <div class="status" id="status">Нажми и говори по-португальски</div>
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <strong>Твоя реплика:</strong>
+        <div class="transcript" id="user-transcript"></div>
+      </div>
+
+      <div>
+        <strong>Ответ учителя:</strong>
+        <div class="transcript" id="ai-transcript"></div>
+        <button onclick="playLastAI()" style="margin-top:8px; padding:8px 14px; border-radius:8px; border:1px solid #ccc; background:white; cursor:pointer;">🔊 Прослушать ответ</button>
+      </div>
+
+      <div id="feedback" style="margin-top:16px; font-size:0.9rem; color:#333;"></div>
+    </div>
+
+    <div class="note" style="margin-top:20px;">
+      Это ранний прототип. Пока работает в браузере (Web Speech API + заглушки). 
+      Полноценный голосовой цикл с локальным сервером (Piper + Whisper + Ollama) в разработке.
+    </div>
+
+    <div class="card" style="margin-top: 20px;">
+      <h3 style="margin-top:0;">📄 Документация проекта</h3>
+      <p><strong>AGENTS.md</strong> и <strong>README.md</strong> теперь доступны прямо из корня проекта.</p>
+      
+      <details>
+        <summary style="cursor:pointer; font-weight:600;">Прочитать README (основная информация)</summary>
+        <div style="margin-top:10px; font-size:0.9rem; background:#f8f9fa; padding:12px; border-radius:8px;">
+          <strong>voiceaiticher — Голосовой ИИ-учитель европейского португальского (PT-PT)</strong><br><br>
+          Для русскоязычных, кто хочет реально говорить и понимать европейский португальский на слух.<br><br>
+          Главный упор: разговорная речь, понимание на слух, правильное произношение (европейские особенности), реальные жизненные ситуации Португалии, дружелюбный игровой формат с журналом прогресса.<br><br>
+          Целевая аудитория: люди с «бумажным» B1–B2, но реальным устным уровнем A1–A2.<br><br>
+          <strong>Интерфейсы:</strong> PWA (смартфон) + Telegram-бот (в планах, с общим бэкендом).<br>
+          Всё бесплатно и с возможностью запуска на твоём MacBook.
+        </div>
+      </details>
+
+      <div style="margin-top:12px; font-size:0.85rem;">
+        Полные планы (обновлены с учётом Telegram-бота и других пожеланий):<br>
+        • <strong>docs/PLAN.ru.md</strong> — русский план для тебя<br>
+        • <strong>docs/PLAN.md</strong> — английская версия для компаньона<br>
+        • <strong>AGENTS.md</strong> — правила для агентов и разработчиков
+      </div>
+      
+      <div style="margin-top:10px; font-size:0.85rem; color:#0066cc;">
+        Также планируется полноценный Telegram-бот: ты отправляешь голосовое сообщение в бота — получаешь голосовой ответ от учителя + русские подсказки. Тот же движок, что и в PWA.
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top:30px; font-size:0.8rem; color:#888;">
+      Португальский изучают с русского • Фокус: слух + произношение
+    </div>
+  </div>
+
+  <script>
+    const scenarios = [
+      {
+        id: 'pastelaria',
+        title: 'В пастеларии ☕🥐',
+        desc: 'Купить кофе и пастель де ната. Простая, но очень полезная ситуация.',
+        hint: 'Попроси кофе и пастель, уточни цену или размер.'
+      },
+      {
+        id: 'metro',
+        title: 'В метро / на станции',
+        desc: 'Купить билет или спросить, как доехать.',
+        hint: 'Спроси про билет до центра или как пройти.'
+      },
+      {
+        id: 'vizinho',
+        title: 'Сосед в лифте',
+        desc: 'Короткий разговор с соседом. Погода, футбол, как дела.',
+        hint: 'Будь вежлив и естественен.'
+      }
+    ];
+
+    let currentScenario = null;
+    let isRecording = false;
+    let lastAIResponse = '';
+
+    function renderScenarios() {
+      const container = document.getElementById('scenarios');
+      container.innerHTML = '';
+      scenarios.forEach(s => {
+        const div = document.createElement('div');
+        div.className = 'scenario';
+        div.innerHTML = `
+          <div class="scenario-title">${s.title}</div>
+          <div class="scenario-desc">${s.desc}</div>
+        `;
+        div.onclick = () => startScenario(s);
+        container.appendChild(div);
+      });
+    }
+
+    function startScenario(scenario) {
+      currentScenario = scenario;
+      document.getElementById('conversation').style.display = 'block';
+      document.getElementById('current-scenario').textContent = scenario.title;
+      document.getElementById('scenario-hint').textContent = scenario.hint;
+      document.getElementById('user-transcript').textContent = '';
+      document.getElementById('ai-transcript').textContent = '';
+      document.getElementById('feedback').textContent = '';
+      document.getElementById('status').textContent = 'Говори на португальском. ИИ ответит голосом.';
+
+      // В будущем здесь будет запрос к серверу на старт сессии
+      console.log('Started scenario:', scenario.id);
+    }
+
+    function endSession() {
+      document.getElementById('conversation').style.display = 'none';
+      currentScenario = null;
+      lastAIResponse = '';
+      // Здесь позже — сохранение в журнал
+    }
+
+    // Простая запись через Web Speech API (для прототипа)
+    let recognition = null;
+
+    function toggleRecording() {
+      const btn = document.getElementById('mic-btn');
+      const label = document.getElementById('mic-label');
+      const status = document.getElementById('status');
+
+      if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+        alert('В этом браузере Web Speech Recognition не поддерживается. Используй Chrome или Edge.');
+        return;
+      }
+
+      if (!isRecording) {
+        // Начать запись
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SpeechRec();
+        recognition.lang = 'pt-PT'; // Важно: европейский португальский
+        recognition.continuous = false;
+        recognition.interimResults = false;
+
+        recognition.onresult = (event) => {
+          const text = event.results[0][0].transcript;
+          document.getElementById('user-transcript').textContent = text;
+          status.textContent = 'Обрабатываю... (в будущем — отправка на сервер)';
+
+          // Заглушка: симулируем ответ учителя
+          setTimeout(() => {
+            simulateAIResponse(text);
+          }, 800);
+        };
+
+        recognition.onerror = (e) => {
+          console.error(e);
+          status.textContent = 'Ошибка распознавания. Попробуй ещё раз.';
+          stopRecordingUI(btn, label);
+        };
+
+        recognition.onend = () => {
+          stopRecordingUI(btn, label);
+        };
+
+        try {
+          recognition.start();
+          isRecording = true;
+          btn.classList.add('recording');
+          label.textContent = 'Стоп';
+          status.textContent = 'Слушаю... Говори сейчас';
+        } catch (err) {
+          alert('Не удалось запустить микрофон. Разреши доступ.');
+        }
+      } else {
+        // Остановить
+        if (recognition) {
+          recognition.stop();
+        }
+        stopRecordingUI(btn, label);
+      }
+    }
+
+    function stopRecordingUI(btn, label) {
+      isRecording = false;
+      btn.classList.remove('recording');
+      label.textContent = 'Говори';
+    }
+
+    function simulateAIResponse(userText) {
+      const status = document.getElementById('status');
+      const aiBox = document.getElementById('ai-transcript');
+      const feedbackBox = document.getElementById('feedback');
+
+      // Простая заглушка на основе сценария. В реальной версии — запрос к бэкенду.
+      let reply = '';
+      let feedback = '';
+
+      if (currentScenario && currentScenario.id === 'pastelaria') {
+        reply = 'Um café pingado e um pastel de nata, por favor. São dois euros e dez.';
+        feedback = 'Хорошая попытка! Обрати внимание на «pingado» (кофе с каплей молока). В Португалии часто говорят именно так.';
+      } else if (currentScenario && currentScenario.id === 'metro') {
+        reply = 'O bilhete para o centro são dois euros. O comboio sai em cinco minutos.';
+        feedback = 'Отлично. Запомни: «comboio» — поезд (в Португалии), а не «trem».';
+      } else {
+        reply = 'Tudo bem? Hoje está um dia bonito, não está?';
+        feedback = 'Хороший старт. В европейском португальском часто используют «não está?» как «не правда ли?».';
+      }
+
+      aiBox.textContent = reply;
+      lastAIResponse = reply;
+      feedbackBox.innerHTML = `<strong>Подсказка:</strong> ${feedback}`;
+
+      status.textContent = 'Можешь ответить или нажать «Завершить» для сохранения в журнал (пока не сохраняется).';
+
+      // В будущем: здесь будет вызов TTS (сейчас можно использовать браузерный)
+      // и отправка на сервер для реального ответа LLM + оценка произношения
+    }
+
+    function playLastAI() {
+      if (!lastAIResponse) return;
+      const utterance = new SpeechSynthesisUtterance(lastAIResponse);
+      utterance.lang = 'pt-PT';
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // Инициализация
+    renderScenarios();
+
+    // Простая поддержка PWA (можно улучшить)
+    if ('serviceWorker' in navigator) {
+      // В будущем: зарегистрировать service worker
+    }
+
+    // Подсказка пользователю
+    console.log('%c[voiceaiticher] Прототип для русскоязычных. Основной язык — русский. Практика — на европейском португальском.', 'color:#888');
+  </script>
+</body>
+</html>

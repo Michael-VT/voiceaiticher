@@ -1,0 +1,99 @@
+# === Python ===
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+.conda/
+
+# === Node / Frontend (when we add Vite/Svelte) ===
+node_modules/
+dist/
+dist-ssr/
+*.local
+.vite/
+
+# === IDE / Editors ===
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# === OS ===
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# === Environment & secrets ===
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+secrets/
+
+# === Audio & large media (optional - comment out if you want to commit small test samples) ===
+*.wav
+*.ogg
+*.mp3
+*.m4a
+*.flac
+*.aac
+!tests/fixtures/*.wav   # allow small test fixtures
+
+# === Logs & caches ===
+*.log
+logs/
+.cache/
+.pytest_cache/
+
+# === Grok / AI session artifacts (do not commit) ===
+.grok/
+.claude/
+session-*.json
+
+# === Working / intermediate plans and private docs ===
+docs/PLAN*.md
+docs/plan*.md
+PLAN*.md
+plan*.md
+.private/
+planning/
+*.planning/
+
+# === Temporary test outputs ===
+tests/output/
+tests/tmp/
+coverage/
+
+# === Docker / deployment local ===
+docker-compose.override.yml
+
+# === Misc ===
+*.bak
+*.tmp
+*.temp
+*.swp

@@ -1,0 +1,30 @@
+{
+  "id": "pastelaria",
+  "title_pt": "Na pastelaria",
+  "title_ru": "В пастеларии",
+  "level": "A1",
+  "description_ru": "Ты заходишь в пастеларию утром. Нужно заказать кофе и пастель де ната.",
+  "npc_role_pt": "Empregado da pastelaria",
+  "npc_role_ru": "Продавец в пастеларии",
+  "goals_ru": [
+    "Попросить кофе (pingado или simples)",
+    "Попросить один или два пастеля",
+    "Уточнить цену",
+    "Поблагодарить и попрощаться"
+  ],
+  "key_phrases_pt": [
+    "Um café pingado, por favor.",
+    "Um pastel de nata.",
+    "São dois euros.",
+    "Obrigado / Obrigada."
+  ],
+  "common_russian_mistakes": [
+    "Русские часто говорят просто 'café' без 'pingado' или 'simples'.",
+    "Звук 'r' в 'pastel' и 'por favor' — не русский раскатистый.",
+    "В Португалии чаще используют 'tu' в таких ситуациях."
+  ],
+  "feedback_examples_ru": [
+    "Хорошо! 'Pingado' — это кофе с маленькой каплей молока. Очень распространённый заказ.",
+    "Обрати внимание на произношение 'pastel' — гласные в конце сильно редуцируются."
+  ]
+}

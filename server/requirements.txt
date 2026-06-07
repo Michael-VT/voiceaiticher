@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+python-multipart
+# В будущем добавим:
+# faster-whisper
+# ollama (или httpx к локальному Ollama)
+# piper-tts или onnxruntime для Piper
+# pydantic
